@@ -1,0 +1,9 @@
+numpy
+pandas
+matplotlib
+seaborn
+faker
+pyarrow
+python-dotenv
+pytest
+jupyterlab
