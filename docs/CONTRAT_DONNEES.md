@@ -139,7 +139,7 @@ En cas d'écart, on ne corrige pas l'une avec l'autre : on le mesure (CA command
 - **Quantités** : 1 (55 %), 2 (25 %), puis décroissant jusqu'à 5.
 - **Paiements** : un par commande ; ~2 % des commandes n'en ont aucun (réalisme métier, **pas** un défaut).
 - **Dates** : aucune date future dans la « vérité » ; `date_commande` ≥ `date_inscription`.
-- **Ordres de grandeur** pour `--rows N` : ~N/2,5 commandes, ~N/3 clients, 20 vendeurs, 40 produits, ~N/10 avis, ~2N événements de navigation.
+- **Ordres de grandeur** pour `--rows N` : ~N/2,5 commandes, ~N/3 clients, 20 vendeurs, 40 produits, ~10 % des commandes livrées reçoivent un avis (≈ N/33 avis), ~2N événements de navigation.
 
 ## 7. Types attendus dans `processed`
 
