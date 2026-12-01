@@ -1,0 +1,36 @@
+== Rapport shell : partition date=2026-11-02 ==
+
+1. Lignes de lignes_commande.csv (hors en-tête) : 210000
+2. Lignes ERROR dans senmarket.log : 4
+
+3. Dix villes les plus fréquentes dans clients.csv (nombre de clients ; (vide) = ville manquante) :
+  20947 Dakar
+   5333 (vide)
+   5066 Thiès
+   4604 Touba
+   3863 Kaolack
+   3858 Saint-Louis
+   3213 Ziguinchor
+   3207 Mbour
+   2579 Rufisque
+   1909 Diourbel
+
+4. Montants de lignes_commande.csv
+   a) Les 5 plus grands montants numériques (pour justifier le seuil) :
+      499999995
+      499999995
+      499999995
+      499999995
+      499999995
+      Plus grand montant sous le seuil de 10000000 XOF (le plus gros montant normal) :
+      2737880
+   b) Lignes au-dessus du seuil de 10000000 XOF (identifiant, montant) :
+      nombre : 2000  (cinq premières :)
+      LIG0000033 99999999
+      LIG0000067 99999999
+      LIG0000107 99999999
+      LIG0000168 99999999
+      LIG0000289 99999999
+   c) Limites du test numérique awk :
+      montants vides : 16000 (invisibles pour le test)
+      montants en texte (ex. 45 000 FCFA) : 6000 (awk lit « 45 000 FCFA » comme 45)

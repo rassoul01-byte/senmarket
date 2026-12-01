@@ -7,4 +7,3 @@ __pycache__/
 .ipynb_checkpoints/
 *.egg-info/
 .pytest_cache/
-rapport_shell.*
