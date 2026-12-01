@@ -156,3 +156,24 @@ def ecart_commande_encaisse(t: dict[str, pd.DataFrame]) -> dict[str, float]:
             "commandes": int(len(cmd)), "commandes_sans_paiement_reussi": int(len(sans_reussi)),
             "commandes_sans_aucun_paiement": int(len(sans_aucun)),
             "commandes_dont_paiement_non_reussi": int(len(sans_reussi) - len(sans_aucun))}
+
+
+# ------------------------------------------------------------------ Résumé (utilisé par le pipeline)
+def resume(t: dict[str, pd.DataFrame]) -> dict:
+    """Les chiffres clés des cinq questions, sérialisables en JSON (pour le journal et reports/analyse/)."""
+    villes = ca_par_ville(t)
+    connues = villes[~villes["inconnue"]]
+    top_q = top_produits(t, 1, "quantite").iloc[0]
+    top_ca = top_produits(t, 1, "ca_xof").iloc[0]
+    conv = conversion_sessions(t["navigation"])
+    _, pct = cohortes(t["commandes"])
+    return {
+        "ca_total_xof": ca_total(t["lignes_commande"]),
+        "ville_n1": str(connues.iloc[0]["ville"]), "ville_n1_part": round(float(connues.iloc[0]["part"]), 4),
+        "ca_ville_inconnue_xof": int(villes[villes["inconnue"]]["ca_xof"].sum()),
+        "produit_n1_quantite": str(top_q["nom_produit"]), "produit_n1_ca": str(top_ca["nom_produit"]),
+        **{k: (round(v, 2) if isinstance(v, float) else v) for k, v in panier_moyen(t["lignes_commande"]).items()},
+        "taux_conversion": round(conv["taux_conversion"], 4), "sessions": conv["sessions"],
+        "retention_mois_1_moyenne_pct": round(float(pct[1].mean()), 1) if 1 in pct.columns else None,
+        **{k: (round(v, 4) if isinstance(v, float) else v) for k, v in ecart_commande_encaisse(t).items()},
+    }

@@ -63,5 +63,14 @@ def fichier_log(run_date: str) -> Path:
     return dossier_logs() / f"pipeline_{valider_date(run_date)}.log"
 
 
+def dossier_rapports() -> Path:
+    """reports/ (figures, rapport shell, résumé d'analyse). Surchargeable par SENMARKET_REPORTS_DIR (tests)."""
+    return _resoudre(os.getenv("SENMARKET_REPORTS_DIR", "reports"))
+
+
 def dossier_figures() -> Path:
-    return RACINE / "reports" / "figures"
+    return dossier_rapports() / "figures"
+
+
+def dossier_analyse(run_date: str) -> Path:
+    return dossier_rapports() / "analyse" / f"date={valider_date(run_date)}"

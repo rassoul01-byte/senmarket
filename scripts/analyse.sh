@@ -23,7 +23,7 @@ fi
 DONNEES="${DONNEES:-data}"
 [[ "$DONNEES" = /* ]] || DONNEES="$RACINE/$DONNEES"
 RAW="$DONNEES/raw/date=$RUN_DATE"
-RAPPORTS="${SENMARKET_REPORT_DIR:-$RACINE/reports/shell}"
+RAPPORTS="${SENMARKET_REPORTS_DIR:-$RACINE/reports}/shell"
 SORTIE="$RAPPORTS/date=$RUN_DATE"
 
 # --- la partition doit exister : message clair, aucun dossier créé

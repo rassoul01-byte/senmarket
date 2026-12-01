@@ -14,7 +14,6 @@ RUN = "2026-10-29"
 
 @pytest.fixture
 def partition(dossier, monkeypatch):
-    monkeypatch.setenv("SENMARKET_REPORT_DIR", str(dossier / "rapports"))
     g.generer_partition(RUN, rows=4000, defauts=["tous"])
     return chemins.partition_raw(RUN)
 
@@ -24,7 +23,7 @@ def lancer(*args, check=False):
 
 
 def rapport(dossier):
-    return (dossier / "rapports" / f"date={RUN}" / "rapport_shell.txt").read_text(encoding="utf-8")
+    return (dossier / "reports" / "shell" / f"date={RUN}" / "rapport_shell.txt").read_text(encoding="utf-8")
 
 
 def test_le_script_est_executable_et_prudent():
@@ -73,7 +72,7 @@ def test_le_rapport_n_est_pas_ecrit_a_cote_des_donnees(partition, dossier):
     avant = sorted(p.name for p in partition.iterdir())
     lancer(RUN)
     assert sorted(p.name for p in partition.iterdir()) == avant  # la partition source n'a pas bougé
-    assert (dossier / "rapports" / f"date={RUN}" / "rapport_shell.err").exists()
+    assert (dossier / "reports" / "shell" / f"date={RUN}" / "rapport_shell.err").exists()
 
 
 @pytest.mark.parametrize("args,message", [([], "Usage"), (["29/10/2026"], "date invalide"), (["2026-02-31"], "date invalide")])
@@ -82,11 +81,10 @@ def test_arguments_invalides(args, message, dossier):
     assert r.returncode != 0 and message in r.stderr
 
 
-def test_partition_inexistante_message_clair_et_aucun_dossier(dossier, monkeypatch):
-    monkeypatch.setenv("SENMARKET_REPORT_DIR", str(dossier / "rapports"))
+def test_partition_inexistante_message_clair_et_aucun_dossier(dossier):
     r = lancer("2026-12-25")
     assert r.returncode == 1 and "n'existe pas" in r.stderr and "run_pipeline.py --run-date 2026-12-25 --generer" in r.stderr
-    assert not (dossier / "rapports").exists()
+    assert not (dossier / "reports").exists()
 
 
 def test_colonne_absente_echec_propre(partition, dossier):
@@ -94,4 +92,4 @@ def test_colonne_absente_echec_propre(partition, dossier):
     f.write_text(f.read_text(encoding="utf-8").replace("ville", "commune", 1), encoding="utf-8")
     r = lancer(RUN)
     assert r.returncode != 0 and "Échec de analyse.sh" in r.stderr
-    assert "colonne ville introuvable" in (dossier / "rapports" / f"date={RUN}" / "rapport_shell.err").read_text(encoding="utf-8")
+    assert "colonne ville introuvable" in (dossier / "reports" / "shell" / f"date={RUN}" / "rapport_shell.err").read_text(encoding="utf-8")
