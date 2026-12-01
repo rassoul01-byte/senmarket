@@ -320,6 +320,15 @@ def nettoyer(brut: dict[str, pd.DataFrame], run_date: str) -> Resultat:
             out["note"] = note
             _dates(raw, table, m, run_date, out)
             _fks(raw, table, m, parents)
+            # Cohérence avec la commande : un avis ne porte que sur un produit de SA commande, rédigé par SON client.
+            # Si la ligne du produit a été rejetée (quantité, prix...), l'avis perd son objet : quarantaine.
+            fk_ok = (raw["commande_id"].isin(parents["commandes"]) & raw["produit_id"].isin(parents["produits"])).to_numpy()
+            paires = pd.MultiIndex.from_frame(acceptees["lignes_commande"][["commande_id", "produit_id"]])
+            dans_commande = pd.MultiIndex.from_frame(raw[["commande_id", "produit_id"]]).isin(paires)
+            m.ajouter(fk_ok & ~dans_commande, "avis_produit_hors_commande")
+            client_commande = raw["commande_id"].map(acceptees["commandes"].set_index("commande_id")["client_id"])
+            m.ajouter(fk_ok & raw["client_id"].notna().to_numpy() & (client_commande != raw["client_id"]).to_numpy(),
+                      "avis_client_different_de_la_commande")
         elif table == "navigation":
             _requis(raw, ["session_id", "type_evenement"], m)
             _enum(raw["type_evenement"], ENUMS["type_evenement"], "type_evenement", m)

@@ -247,3 +247,48 @@ def test_jeu_sans_defaut_rien_n_est_rejete(dossier):
     res = n.nettoyer_partition(RUN)
     assert res.bilan["rejete"].sum() == 0 and res.motifs.empty
     assert res.corrections["lignes"].sum() == 0
+
+
+# ---------------- cohérence avis / commande (règle ajoutée après le contrôle qualité) ----------------
+def _mini_brut():
+    """Mini jeu cohérent : 1 client, 1 vendeur, 1 produit, 1 commande de 2 lignes, 1 avis."""
+    t = {
+        "clients": pd.DataFrame({"client_id": ["CLI0000001"], "nom_client": ["A B"], "email": [None], "telephone": [None],
+                                 "ville": ["Dakar"], "region": ["Dakar"], "date_inscription": ["2026-01-01"]}),
+        "vendeurs": pd.DataFrame({"vendeur_id": ["VEN0000001"], "nom_vendeur": ["V"], "ville": ["Dakar"], "region": ["Dakar"]}),
+        "produits": pd.DataFrame({"produit_id": ["PRD0000001", "PRD0000002"], "nom_produit": ["p1", "p2"], "categorie": ["c", "c"],
+                                  "vendeur_id": ["VEN0000001"] * 2, "prix_catalogue_xof": ["1000", "2000"], "actif": ["True", "True"]}),
+        "commandes": pd.DataFrame({"commande_id": ["CMD0000001"], "client_id": ["CLI0000001"], "date_commande": ["2026-02-01"], "statut": ["livree"]}),
+        "lignes_commande": pd.DataFrame({"ligne_commande_id": ["LIG0000001", "LIG0000002"], "commande_id": ["CMD0000001"] * 2,
+                                         "produit_id": ["PRD0000001", "PRD0000002"], "quantite": ["1", "1"],
+                                         "prix_unitaire_xof": ["1000", "2000"], "montant_xof": ["1000", "2000"]}),
+        "paiements": pd.DataFrame({"paiement_id": ["PAI0000001"], "commande_id": ["CMD0000001"], "methode_paiement": ["wave"],
+                                   "statut_paiement": ["reussi"], "montant_xof": ["3000"], "date_paiement": ["2026-02-01"]}),
+        "avis": pd.DataFrame({"avis_id": ["AVI0000001"], "client_id": ["CLI0000001"], "produit_id": ["PRD0000002"],
+                              "commande_id": ["CMD0000001"], "note": ["5"], "date_avis": ["2026-02-10"]}),
+        "navigation": pd.DataFrame({"evenement_id": ["NAV0000001"], "session_id": ["SES0000001"], "client_id": [None],
+                                    "produit_id": [None], "type_evenement": ["vue_produit"], "date_evenement": ["2026-02-01 10:00:00"]}),
+    }
+    return t
+
+
+def test_jeu_minimal_coherent_est_entierement_accepte():
+    res = n.nettoyer(_mini_brut(), RUN)
+    assert (res.bilan["rejete"] == 0).all()
+
+
+def test_avis_perd_son_objet_si_la_ligne_du_produit_est_rejetee():
+    t = _mini_brut()
+    t["lignes_commande"].loc[1, "quantite"] = "-1"  # la ligne du produit noté devient invalide
+    res = n.nettoyer(t, RUN)
+    assert res.rejetees["avis"]["raison_rejet"].iloc[0] == "avis_produit_hors_commande"
+    assert len(res.acceptees["avis"]) == 0 and len(res.acceptees["paiements"]) == 1  # la commande, elle, reste acceptée
+    n.verifier_invariants(res, RUN)
+
+
+def test_avis_d_un_autre_client_que_celui_de_la_commande_est_rejete():
+    t = _mini_brut()
+    t["clients"] = pd.concat([t["clients"], t["clients"].assign(client_id="CLI0000002")], ignore_index=True)
+    t["avis"].loc[0, "client_id"] = "CLI0000002"
+    res = n.nettoyer(t, RUN)
+    assert res.rejetees["avis"]["raison_rejet"].iloc[0] == "avis_client_different_de_la_commande"
