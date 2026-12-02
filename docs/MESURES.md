@@ -8,41 +8,51 @@ python -c "import numpy, pandas, pyarrow, faker, pytest; print('ok')"
 nproc && free -h
 ```
 
-Sortie sur la machine de développement (à refaire et recoller sur ton poste) :
+Sortie sur mon poste (HP ProBook 440 14 G10, Ubuntu, relevée le 2026-12-02) :
 
 ```text
-Python 3.13.18 · git 2.43.0 · 2 CPU · 7,8 Go de RAM
-numpy 2.5.5 · pandas 3.1.2 · pyarrow 26.0.1 · faker 40.63.0 · pytest 9.2.0
+Python 3.13.7 · 12 CPU · 14 Go de RAM (≈ 5,4 Go disponibles au moment de la mesure) · 4 Go d'échange
+numpy 2.5.5 · pandas 3.1.2 · matplotlib 3.11.2 · pyarrow 26.0.1 · faker 40.63.0 · pytest 9.2.0
 ```
 
-Le sujet demande Python 3.12 (`python3.12 -m venv .venv`) ; le code n'utilise rien de spécifique à 3.13.
+Installation depuis un clone vierge : `pip install -r requirements.txt && pip install -e .`, puis le pipeline sur 10 000 lignes :
+**149 tests réussis** en 38 s, pipeline complet en 42,6 s.
+
+Le sujet demande Python 3.12 (`python3.12 -m venv .venv`), absent de ma distribution (Ubuntu propose 3.13 et 3.14) ; tout a été exécuté avec Python 3.13.7.
+Le code n'utilise rien de spécifique à 3.13, mais la validation sous 3.12 reste à faire.
 
 ## Chapitre 2 — Montée en volume (`--rows 200000`, tous les défauts)
 
 ```bash
-python scripts/run_pipeline.py --run-date 2026-11-02 --generer --rows 200000 --defauts tous --sans-tests
+python scripts/run_pipeline.py --run-date 2026-10-30 --generer --rows 200000 --defauts tous --sans-tests
 ```
+
+Mesure sur mon poste (12 CPU, 14 Go de RAM, Python 3.13.7) :
 
 | Étape | Durée |
 |---|---|
-| Génération (vérité + défauts + écriture des CSV) | 4,1 s |
-| Nettoyage et export (CSV, Parquet, JSON Lines) | 11,8 s |
-| Analyse | 1,5 s |
-| Graphiques | 2,0 s |
-| **Total** | **19,4 s** (mur : 20,3 s), pic de mémoire : **837 Mo** |
+| Génération (vérité + défauts + écriture des CSV) | 2,8 s |
+| Nettoyage et export (CSV, Parquet, JSON Lines) | 8,2 s |
+| Analyse | 1,0 s |
+| Graphiques | 1,4 s |
+| **Total** | **13,4 s** (mur, démarrage de Python compris : 14,1 s), pic de mémoire : **823 Mo** |
 
-Poids sur disque : `raw` 51 Mo, `processed` 190 Mo (3 formats), `rejected` 1,6 Mo. Machine : 2 CPU, 7,8 Go de RAM. **À refaire sur ton poste.**
+Volumes de la partition : 80 000 commandes brutes (78 400 acceptées, 1 600 rejetées), 210 000 lignes (192 044 acceptées, 17 956 rejetées),
+399 523 événements de navigation. CA total accepté : 8 705 394 036 XOF ; conversion 15,0 % ; panier moyen 111 578 XOF.
+Pic de mémoire mesuré avec `resource.getrusage(RUSAGE_CHILDREN).ru_maxrss` autour du processus du pipeline.
+
+Pour le poids sur disque : `du -sh data/raw/date=2026-10-30 data/processed/date=2026-10-30 data/rejected/date=2026-10-30` (non relevé).
 
 ## Chapitre 8 — Reproductibilité
 
 ```bash
-cd data/raw/date=2026-11-02 && sha256sum *.csv > /tmp/h1.txt
+find data/raw/date=2026-10-30 -name "*.csv" -exec sha256sum {} + | sort -k2 > /tmp/sha1.txt
 # relance avec les mêmes paramètres :
-python scripts/run_pipeline.py --run-date 2026-11-02 --generer --rows 200000 --defauts tous --ecraser --sans-tests
-cd data/raw/date=2026-11-02 && sha256sum *.csv > /tmp/h2.txt && diff /tmp/h1.txt /tmp/h2.txt && echo "identique"
+python scripts/run_pipeline.py --run-date 2026-10-30 --generer --ecraser --rows 200000 --defauts tous --sans-tests
+find data/raw/date=2026-10-30 -name "*.csv" -exec sha256sum {} + | sort -k2 > /tmp/sha2.txt && diff /tmp/sha1.txt /tmp/sha2.txt && echo "identique"
 ```
 
-Résultat : `identique` (9 fichiers : 8 tables + `bilan_generation.csv`). La graine est dérivée de `SENMARKET_SEED` et de la date d'exécution ;
+Résultat sur mon poste : `identique` (tous les CSV de la partition, y compris `bilan_generation.csv`). Les figures PNG, elles, ne sont pas identiques octet par octet d'une version de matplotlib à l'autre. La graine est dérivée de `SENMARKET_SEED` et de la date d'exécution ;
 aucun `datetime.now()`, aucun `hash()`, tris explicites. Le journal `senmarket.log` des données brutes utilise l'heure *simulée* de la partition, pas l'heure réelle.
 `tests/test_generateur.py` et `tests/test_run_pipeline.py` rejouent cette preuve automatiquement.
 
@@ -70,7 +80,7 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/01_nettoyage.ipynb
 
 Méthode : `senmarket.mesures.comparer` (1 lecture à froid, cache du fichier vidé avec `posix_fadvise`, puis médiane de 5 lectures).
 Machine : environnement de développement, 2 CPU, 7,8 Go de RAM, Python 3.13, pandas 3.1.
-**À refaire sur ton poste** : les valeurs ci-dessous sont celles de cette exécution.
+**Reste à refaire sur mon poste** (notebook 01, partie 1) : les valeurs ci-dessous ne sont pas encore celles de mon poste.
 
 | Format | Lecture à froid (s) | Médiane de 5 (s) | Poids (Mo) | Temps relatif (CSV = 1) | Types inférés |
 |---|---|---|---|---|---|
