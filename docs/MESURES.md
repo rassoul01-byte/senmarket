@@ -19,7 +19,8 @@ Installation depuis un clone vierge : `pip install -r requirements.txt && pip in
 **149 tests réussis** en 38 s, pipeline complet en 42,6 s.
 
 Le sujet demande Python 3.12 (`python3.12 -m venv .venv`), absent de ma distribution (Ubuntu propose 3.13 et 3.14) ; tout a été exécuté avec Python 3.13.7.
-Le code n'utilise rien de spécifique à 3.13, mais la validation sous 3.12 reste à faire.
+Validation sous Python 3.12.3 (environnement créé avec `uv venv --python 3.12`) : **153 tests réussis** (la suite complète, y compris `test_run_pipeline.py`).
+Les 16 avertissements restants viennent de seaborn et matplotlib (dépréciations internes : `vert` du boxplot, `set_bad` de la heatmap), pas du code du projet.
 
 ## Chapitre 2 — Montée en volume (`--rows 200000`, tous les défauts)
 

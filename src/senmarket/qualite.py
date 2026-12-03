@@ -62,7 +62,8 @@ def verifier_partition(run_date: str) -> list[str]:
             a.append(f"{table} : identifiants {pk} hors format {PREFIXES[table]}+7 chiffres")
         # --- les trois formats ont les mêmes lignes
         n_csv = len(pd.read_csv(proc / f"{table}.csv", dtype=str, usecols=[pk]))
-        n_json = sum(1 for _ in open(proc / "json" / f"{table}.jsonl", encoding="utf-8"))
+        with open(proc / "json" / f"{table}.jsonl", encoding="utf-8") as f:
+            n_json = sum(1 for _ in f)
         if not (len(df) == n_csv == n_json):
             a.append(f"{table} : parquet={len(df)}, csv={n_csv}, jsonl={n_json} lignes (doivent être égaux)")
 

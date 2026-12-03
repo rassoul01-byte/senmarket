@@ -21,6 +21,8 @@ def configurer_logging(run_date: str, niveau: str | None = None) -> Path:
     racine.setLevel(niveau)
     for h in list(racine.handlers):  # évite les doublons si appelé deux fois
         racine.removeHandler(h)
+        if isinstance(h, logging.FileHandler):
+            h.close()  # sinon le fichier du run précédent reste ouvert (ResourceWarning)
 
     formateur = logging.Formatter(FORMAT, FORMAT_DATE)
     for handler in (logging.StreamHandler(), logging.FileHandler(fichier, encoding="utf-8")):
