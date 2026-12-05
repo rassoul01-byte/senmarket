@@ -1,6 +1,6 @@
 # Décisions de conception (une page)
 
-Chaque choix donne l'alternative rejetée et la mesure qui l'appuie. Mesures : voir `docs/MESURES.md` (2 CPU, 7,8 Go ; à refaire sur ton poste).
+Chaque choix donne l'alternative rejetée et la mesure qui l'appuie. Mesures : voir `docs/MESURES.md` (comparaison des formats : environnement de développement, 2 CPU, 7,8 Go ; volume et reproductibilité : mon poste, 12 CPU, 14 Go).
 
 | Décision | Choix | Alternative rejetée | Pourquoi (chiffres) |
 |---|---|---|---|

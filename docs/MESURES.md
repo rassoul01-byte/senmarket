@@ -42,7 +42,7 @@ Volumes de la partition : 80 000 commandes brutes (78 400 acceptées, 1 600 reje
 399 523 événements de navigation. CA total accepté : 8 705 394 036 XOF ; conversion 15,0 % ; panier moyen 111 578 XOF.
 Pic de mémoire mesuré avec `resource.getrusage(RUSAGE_CHILDREN).ru_maxrss` autour du processus du pipeline.
 
-Pour le poids sur disque : `du -sh data/raw/date=2026-10-30 data/processed/date=2026-10-30 data/rejected/date=2026-10-30` (non relevé).
+Poids sur disque de la partition (`du -sh`, mon poste) : `raw` 51 Mo, `processed` 190 Mo (3 formats), `rejected` 1,6 Mo.
 
 ## Chapitre 8 — Reproductibilité
 
@@ -81,7 +81,7 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/01_nettoyage.ipynb
 
 Méthode : `senmarket.mesures.comparer` (1 lecture à froid, cache du fichier vidé avec `posix_fadvise`, puis médiane de 5 lectures).
 Machine : environnement de développement, 2 CPU, 7,8 Go de RAM, Python 3.13, pandas 3.1.
-**Reste à refaire sur mon poste** (notebook 01, partie 1) : les valeurs ci-dessous ne sont pas encore celles de mon poste.
+**Ces valeurs viennent de l'environnement de développement (2 CPU), pas de mon poste** : les temps absolus changent d'une machine à l'autre, les rapports entre formats (JSON 24 à 32 fois plus lent que le CSV, Parquet 3 fois plus petit) restent le résultat à retenir.
 
 | Format | Lecture à froid (s) | Médiane de 5 (s) | Poids (Mo) | Temps relatif (CSV = 1) | Types inférés |
 |---|---|---|---|---|---|
