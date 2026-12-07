@@ -69,6 +69,8 @@ ls data/processed/date=*/*.parquet     # 8 fichiers par partition
 git status                              # propre, sans .env ni data/
 ```
 
+Le notebook `notebooks/01_nettoyage.ipynb` lit ces deux partitions (`2026-11-02` et `2026-10-29`). Pour d'autres dates : `SENMARKET_PARTITION_VOLUME=AAAA-MM-JJ SENMARKET_PARTITION_PETITE=AAAA-MM-JJ jupyter nbconvert --to notebook --execute --inplace notebooks/01_nettoyage.ipynb`.
+
 ## 5. Épreuves à rejouer
 
 | Épreuve | Commande | Attendu |
