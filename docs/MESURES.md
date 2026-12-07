@@ -81,7 +81,7 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/01_nettoyage.ipynb
 
 Méthode : `senmarket.mesures.comparer` (1 lecture à froid, cache du fichier vidé avec `posix_fadvise`, puis médiane de 5 lectures).
 Machine : environnement de développement, 2 CPU, 7,8 Go de RAM, Python 3.13, pandas 3.1.
-**Ces valeurs viennent de l'environnement de développement (2 CPU), pas de mon poste** : les temps absolus changent d'une machine à l'autre, les rapports entre formats (JSON 24 à 32 fois plus lent que le CSV, Parquet 3 fois plus petit) restent le résultat à retenir.
+**Ces valeurs viennent de l'environnement de développement (2 CPU), pas de mon poste** : les temps absolus changent d'une machine à l'autre, les rapports entre formats (JSON plus de 20 fois plus lent que le CSV, Parquet 3 fois plus petit) restent le résultat à retenir.
 
 | Format | Lecture à froid (s) | Médiane de 5 (s) | Poids (Mo) | Temps relatif (CSV = 1) | Types inférés |
 |---|---|---|---|---|---|
@@ -98,5 +98,6 @@ Machine : environnement de développement, 2 CPU, 7,8 Go de RAM, Python 3.13, pa
 | 200 000 | 0.025 | 0.503 | 0.569 | 0.015 |
 | 1 000 000 | 0.071 | 2.727 | 3.728 | 0.057 |
 
-Lecture : JSON et JSON Lines sont environ 24 à 32 fois plus lents que le CSV et pèsent 3 fois plus ; CSV et Parquet restent proches en vitesse, mais Parquet est ~3 fois plus petit et seul à conserver les dates (`date_commande` : `datetime64[ns]` en Parquet, texte en CSV et JSON).
+Lecture : JSON et JSON Lines sont plus de 20 fois plus lents que le CSV et pèsent 3 fois plus ; CSV et Parquet restent proches en vitesse, mais Parquet est ~3 fois plus petit et seul à conserver les dates (`date_commande` : `datetime64[ns]` en Parquet, texte en CSV et JSON).
+Une deuxième exécution (partition de 200 000 lignes, Python 3.12) a donné JSON 22,8 fois et JSON Lines 24,9 fois plus lents que le CSV : l'ordre de grandeur (plus de 20 fois) est stable, la valeur exacte varie de quelques unités d'une exécution à l'autre.
 Lecture par morceaux : 4 morceaux de 50 000 lignes recollés, identiques à la lecture complète (`assert_frame_equal`).
